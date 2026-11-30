@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaWatch — Karnataka Water Intelligence & Citizen Platform</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Icons & Charts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="brand" data-nav="home">
+                <span class="brand-icon"><i data-lucide="droplets"></i></span>
+                <div class="brand-text">
+                    <span class="brand-name">AquaWatch</span>
+                    <span class="brand-tag">Karnataka Basin Intelligence</span>
+                </div>
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <button class="nav-btn active" data-nav="home">Home</button>
+                <button class="nav-btn" data-nav="explore">Explore</button>
+                <button class="nav-btn" data-nav="map">Map</button>
+                <button class="nav-btn" data-nav="learn">Learn</button>
+                <button class="nav-btn" data-nav="restoration">Restoration & Action</button>
+                <button class="nav-btn" data-nav="reports">Community Reports</button>
+                <button class="nav-btn" data-nav="insights">Insights</button>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="btn btn-primary" id="openReportModalBtn">
+                    <i data-lucide="alert-circle"></i>
+                    <span>Report an Issue</span>
+                </button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="appMain">
+
+        <!-- ==================== 1. HOME VIEW ==================== -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero Section -->
+            <div class="hero">
+                <div class="hero-overlay"></div>
+                <div class="container hero-content">
+                    <div class="hero-pill">
+                        <i data-lucide="compass"></i>
+                        <span>Public Water Intelligence • Focus: Karnataka, India</span>
+                    </div>
+                    <h1>Know Your Water.<br>Protect Your Future.</h1>
+                    <p class="hero-subtitle">
+                        Explore the lakes, rivers, and reservoirs around you. Understand their ecological health, track official restoration initiatives, learn how water ecosystems work, and make your observation count.
+                    </p>
+
+                    <!-- Interactive Search Bar -->
+                    <div class="hero-search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="heroSearchInput" placeholder="Search lakes, rivers, cities, districts or taluks (e.g., Bellandur, Cauvery, Mysuru)...">
+                        <button class="btn btn-aqua" id="heroSearchBtn">Search</button>
+                    </div>
+
+                    <div class="hero-quick-tags">
+                        <span>Quick Explore:</span>
+                        <button class="tag-pill" data-quick-filter="Bengaluru Urban">Bengaluru Urban Lakes</button>
+                        <button class="tag-pill" data-quick-filter="River">Karnataka Rivers</button>
+                        <button class="tag-pill" data-quick-filter="Critical">Needs Attention</button>
+                        <button class="tag-pill" data-quick-filter="Jakkur">Jakkur Model</button>
+                    </div>
+
+                    <div class="hero-cta-group">
+                        <button class="btn btn-primary btn-lg" data-nav="explore">
+                            <i data-lucide="layers"></i> Explore Water Bodies
+                        </button>
+                        <button class="btn btn-glass btn-lg" id="heroReportBtn">
+                            <i data-lucide="megaphone"></i> Report an Issue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Platform Summary Strip -->
+            <div class="stats-strip">
+                <div class="container stats-grid" id="homeStatsStrip"></div>
+            </div>
+
+            <!-- Featured Water Bodies -->
+            <div class="section-block container">
+                <div class="section-header">
+                    <div>
+                        <span class="eyebrow">Karnataka Basin Atlas</span>
+                        <h2>Featured Lakes & Rivers</h2>
+                    </div>
+                    <button class="btn btn-outline" data-nav="explore">View All Water Bodies →</button>
+                </div>
+                <div class="cards-grid" id="homeFeaturedGrid"></div>
+            </div>
+
+            <!-- Water Bodies Needing Attention -->
+            <div class="section-block bg-tinted">
+                <div class="container">
+                    <div class="section-header">
+                        <div>
+                            <span class="eyebrow warning-text">Priority Ecological Watch</span>
+                            <h2>Water Bodies That Need Attention</h2>
+                            <p class="section-desc">Basins facing documented sewage inflow, algal blooms, encroachment, or severe seasonal stress.</p>
+                        </div>
+                        <button class="btn btn-outline" id="viewAttentionBtn">Filter Priority Basins →</button>
+                    </div>
+                    <div class="cards-grid" id="homeAttentionGrid"></div>
+                </div>
+            </div>
+
+            <!-- Restoration Stories & Government Initiatives -->
+            <div class="section-block container">
+                <div class="section-header">
+                    <div>
+                        <span class="eyebrow teal-text">Rejuvenation & Policy</span>
+                        <h2>Restoration Stories & Official Initiatives</h2>
+                        <p class="section-desc">Track wetland recovery, STP upgrades, and agency-led rejuvenation across Karnataka.</p>
+                    </div>
+                    <button class="btn btn-outline" data-nav="restoration">Restoration Tracker →</button>
+                </div>
+                <div class="cards-grid" id="homeRestorationGrid"></div>
+            </div>
+
+            <!-- Latest Community Reports -->
+            <div class="section-block bg-tinted">
+                <div class="container">
+                    <div class="section-header">
+                        <div>
+                            <span class="eyebrow">Citizen Science & Ground Reality</span>
+                            <h2>Latest Community Observations</h2>
+                            <p class="section-desc">Citizen-submitted reports are clearly labeled by verification status to separate public observations from lab datasets.</p>
+                        </div>
+                        <button class="btn btn-outline" data-nav="reports">All Community Reports →</button>
+                    </div>
+                    <div class="cards-grid" id="homeReportsGrid"></div>
+                </div>
+            </div>
+
+            <!-- Learn About Water & Facts -->
+            <div class="section-block container">
+                <div class="section-header">
+                    <div>
+                        <span class="eyebrow">Water Knowledge Hub</span>
+                        <h2>Understand Your Watershed</h2>
+                    </div>
+                    <button class="btn btn-outline" data-nav="learn">Open Knowledge Hub →</button>
+                </div>
+                <div class="facts-grid" id="homeFactsGrid"></div>
+            </div>
+
+            <!-- Citizen Call to Action -->
+            <div class="container">
+                <div class="cta-banner">
+                    <div class="cta-text">
+                        <h2>Your Observation Can Protect a Local Ecosystem</h2>
+                        <p>Spot sewage discharge, foam, plastic dumping, or sudden fish mortality? Submit a geo-tagged observation to build transparent public records.</p>
+                    </div>
+                    <div class="cta-buttons">
+                        <button class="btn btn-aqua btn-lg" id="bannerReportBtn">Submit an Observation</button>
+                        <button class="btn btn-glass btn-lg" data-nav="map">Open Interactive Map</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. EXPLORE WATER BODIES ==================== -->
+        <section id="view-explore" class="view-section">
+            <div class="page-header">
+                <div class="container">
+                    <span class="eyebrow">Hierarchical Basin Explorer</span>
+                    <h1>Explore Water Bodies</h1>
+                    <p>Browse lakes, rivers, reservoirs, and wetlands across Karnataka and India by administrative region and ecological status.</p>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Filter Control Panel -->
+                <div class="filter-panel">
+                    <div class="filter-search-row">
+                        <div class="input-with-icon">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="exploreSearch" placeholder="Search by water body name, river basin, or locality...">
+                        </div>
+                        <button class="btn btn-outline" id="resetFiltersBtn">
+                            <i data-lucide="rotate-ccw"></i> Reset Filters
+                        </button>
+                    </div>
+
+                    <div class="filter-grid">
+                        <div class="filter-group">
+                            <label for="filterState">State</label>
+                            <select id="filterState">
+                                <option value="All">All States</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterDistrict">District</label>
+                            <select id="filterDistrict">
+                                <option value="All">All Districts</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterTaluk">City / Taluk</label>
+                            <select id="filterTaluk">
+                                <option value="All">All Cities / Taluks</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterType">Water Body Type</label>
+                            <select id="filterType">
+                                <option value="All">All Types</option>
+                                <option value="Lake">Lakes</option>
+                                <option value="River">Rivers</option>
+                                <option value="Reservoir">Reservoirs</option>
+                                <option value="Wetland">Wetlands</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterCondition">Condition Status</label>
+                            <select id="filterCondition">
+                                <option value="All">All Conditions</option>
+                                <option value="Healthy">Healthy / Rejuvenated</option>
+                                <option value="Moderate">Moderate / Recovering</option>
+                                <option value="Critical">Critical / Stressed</option>
+                                <option value="Data Limited">Data Limited</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterRestoration">Restoration Status</label>
+                            <select id="filterRestoration">
+                                <option value="All">All Statuses</option>
+                                <option value="Ongoing">Ongoing</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Planned">Planned</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="breadcrumb-bar">
+                        <span id="locationBreadcrumb">India → Karnataka → All Districts</span>
+                        <strong id="exploreCount">Showing 0 water bodies</strong>
+                    </div>
+                </div>
+
+                <!-- Results Grid -->
+                <div class="cards-grid" id="exploreGrid"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. INTERACTIVE MAP ==================== -->
+        <section id="view-map" class="view-section">
+            <div class="page-header compact-header">
+                <div class="container">
+                    <span class="eyebrow">Geospatial Basin View</span>
+                    <h1>Interactive Karnataka Water Map</h1>
+                    <p>Click any marker to inspect monitoring summaries, condition indicators, and full ecological profiles.</p>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="map-toolbar">
+                    <div class="map-filter-pills" id="mapTypePills">
+                        <button class="pill-btn active" data-map-type="All">All Water Bodies</button>
+                        <button class="pill-btn" data-map-type="Lake">Lakes</button>
+                        <button class="pill-btn" data-map-type="River">Rivers</button>
+                        <button class="pill-btn" data-map-type="Reservoir">Reservoirs</button>
+                        <button class="pill-btn" data-map-type="Critical">Needs Attention</button>
+                    </div>
+                    <div class="map-legend">
+                        <span><i class="dot dot-healthy"></i> Healthy/Recovering</span>
+                        <span><i class="dot dot-moderate"></i> Moderate</span>
+                        <span><i class="dot dot-critical"></i> Critical</span>
+                    </div>
+                </div>
+
+                <div class="map-workspace">
+                    <div class="map-sidebar" id="mapSidebarList"></div>
+                    <div class="map-canvas-wrap">
+                        <div id="aquaMap"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. WATER KNOWLEDGE HUB ==================== -->
+        <section id="view-learn" class="view-section">
+            <div class="page-header">
+                <div class="container">
+                    <span class="eyebrow">Environmental Literacy</span>
+                    <h1>Water Knowledge Hub</h1>
+                    <p>Plain-language guides on watershed ecology, pollution science, water testing standards, and citizen conservation.</p>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Topic Category Filter -->
+                <div class="pill-row" id="learnCategoryPills">
+                    <button class="pill-btn active" data-learn-cat="All">All Topics</button>
+                    <button class="pill-btn" data-learn-cat="Ecosystems">Lakes & Rivers</button>
+                    <button class="pill-btn" data-learn-cat="Pollution">Pollution & Eutrophication</button>
+                    <button class="pill-btn" data-learn-cat="Testing">Water Quality & Standards</button>
+                    <button class="pill-btn" data-learn-cat="Action">Conservation & Citizen Action</button>
+                </div>
+
+                <!-- Educational Articles -->
+                <div class="cards-grid" id="learnArticlesGrid"></div>
+
+                <!-- Water Quality Reference Guide -->
+                <div class="knowledge-panel">
+                    <div class="panel-head">
+                        <h2>How to Read Water Quality Parameters</h2>
+                        <p>Reference benchmarks based on CPCB (Central Pollution Control Board) surface water criteria & BIS IS 10500 drinking standards.</p>
+                    </div>
+                    <div class="param-guide-grid" id="paramGuideGrid"></div>
+                </div>
+
+                <!-- Myth vs Fact + Interactive Quiz Split -->
+                <div class="learn-bottom-split">
+                    <div class="knowledge-panel">
+                        <h2>Water Myths vs. Scientific Facts</h2>
+                        <div id="mythFactList" class="myth-list"></div>
+                    </div>
+
+                    <div class="knowledge-panel quiz-card">
+                        <span class="eyebrow">Interactive Check</span>
+                        <h2>Test Your Watershed IQ</h2>
+                        <div id="quizContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. RESTORATION & ACTION TRACKER ==================== -->
+        <section id="view-restoration" class="view-section">
+            <div class="page-header">
+                <div class="container">
+                    <span class="eyebrow">Accountability & Rejuvenation</span>
+                    <h1>Restoration & Action Tracker</h1>
+                    <p>Transparent tracking of lake rejuvenation, STP diversion, desilting, and wetland restoration efforts across Karnataka.</p>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="pill-row" id="restorationStatusPills">
+                    <button class="pill-btn active" data-rest-status="All">All Initiatives</button>
+                    <button class="pill-btn" data-rest-status="Ongoing">Ongoing</button>
+                    <button class="pill-btn" data-rest-status="Completed">Completed</button>
+                    <button class="pill-btn" data-rest-status="Planned">Planned</button>
+                </div>
+
+                <div class="cards-grid" id="restorationGrid"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. COMMUNITY REPORTS FEED ==================== -->
+        <section id="view-reports" class="view-section">
+            <div class="page-header">
+                <div class="container">
+                    <span class="eyebrow">Public Participatory Monitoring</span>
+                    <h1>Community Reports Feed</h1>
+                    <p>Observations submitted by residents across Karnataka. Unverified submissions are explicitly distinguished from verified reports and official agency data.</p>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="filter-panel compact-panel">
+                    <div class="filter-grid three-col">
+                        <div class="filter-group">
+                            <label for="repFilterSearch">Search Reports</label>
+                            <input type="text" id="repFilterSearch" placeholder="Search lake, ID, or issue...">
+                        </div>
+                        <div class="filter-group">
+                            <label for="repFilterCategory">Issue Category</label>
+                            <select id="repFilterCategory">
+                                <option value="All">All Categories</option>
+                                <option value="Sewage entering water">Sewage entering water</option>
+                                <option value="Garbage dumping">Garbage dumping</option>
+                                <option value="Plastic waste">Plastic waste</option>
+                                <option value="Foam on the water">Foam on the water</option>
+                                <option value="Excessive algae">Excessive algae</option>
+                                <option value="Unusual water color">Unusual water color</option>
+                                <option value="Dead fish or wildlife">Dead fish or wildlife</option>
+                                <option value="Encroachment">Encroachment</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="repFilterVerification">Verification & Status</label>
+                            <select id="repFilterVerification">
+                                <option value="All">All Submissions</option>
+                                <option value="Verified">Verified Observations</option>
+                                <option value="Unverified">Unverified Citizen Submissions</option>
+                                <option value="Action in Progress">Action in Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cards-grid" id="communityReportsGrid"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. WATER INSIGHTS DASHBOARD ==================== -->
+        <section id="view-insights" class="view-section">
+            <div class="page-header">
+                <div class="container">
+                    <span class="eyebrow">Data Transparency</span>
+                    <h1>Karnataka Water Insights Dashboard</h1>
+                    <p>All metrics below are dynamically computed from AquaWatch's documented basin database and citizen report records.</p>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="stats-grid boxed-stats" id="insightsKpiGrid"></div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Ecological Condition Across Listed Water Bodies</h3>
+                        <p class="chart-sub">Distribution based on documented monitoring & restoration status</p>
+                        <div class="canvas-holder">
+                            <canvas id="conditionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Reported Environmental Issues by Category</h3>
+                        <p class="chart-sub">Combined documented stressors & citizen observations</p>
+                        <div class="canvas-holder">
+                            <canvas id="issuesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-panel">
+                    <h3>Regional Coverage Summary (Karnataka)</h3>
+                    <div class="table-responsive">
+                        <table class="data-table" id="districtSummaryTable">
+                            <thead>
+                                <tr>
+                                    <th>District</th>
+                                    <th>Water Bodies Listed</th>
+                                    <th>Lakes / Wetlands</th>
+                                    <th>Rivers / Reservoirs</th>
+                                    <th>Priority Attention</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 8. INDIVIDUAL WATER BODY PROFILE ==================== -->
+        <section id="view-profile" class="view-section">
+            <div id="profileContent"></div>
+        </section>
+
+    </main>
+
+    <!-- ==================== CITIZEN REPORT MODAL ==================== -->
+    <div class="modal-backdrop" id="reportModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow">Citizen Reporting</span>
+                    <h2>Your Observation Can Make a Difference</h2>
+                </div>
+                <button class="icon-close-btn" id="closeReportModalBtn"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="citizenReportForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="repWaterBody">Select Water Body *</label>
+                            <select id="repWaterBody" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="repCategory">Issue Category *</label>
+                            <select id="repCategory" required>
+                                <option value="Sewage entering water">Sewage entering water</option>
+                                <option value="Garbage dumping">Garbage dumping</option>
+                                <option value="Plastic waste">Plastic waste</option>
+                                <option value="Unusual water color">Unusual water color</option>
+                                <option value="Unusual smell">Unusual smell</option>
+                                <option value="Dead fish or wildlife">Dead fish or wildlife</option>
+                                <option value="Foam on the water">Foam on the water</option>
+                                <option value="Excessive algae">Excessive algae</option>
+                                <option value="Water level changes">Water level changes</option>
+                                <option value="Encroachment">Encroachment</option>
+                                <option value="Illegal discharge">Illegal discharge</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="repLocation">Exact Spot / Inlet / Landmark *</label>
+                            <input type="text" id="repLocation" placeholder="e.g., North-East Stormwater Inlet near Weir" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="repDate">Date Observed *</label>
+                            <input type="date" id="repDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="repTitle">Observation Title *</label>
+                        <input type="text" id="repTitle" placeholder="Brief summary of what you observed" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="repDescription">Detailed Description *</label>
+                        <textarea id="repDescription" rows="3" placeholder="Describe water color, odor, approximate scale, or visible inflow..." required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="repPhoto">Attach Photo Evidence (Optional)</label>
+                            <input type="file" id="repPhoto" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label for="repContact">Email / Phone (Kept Private)</label>
+                            <input type="text" id="repContact" placeholder="Optional for follow-up updates">
+                        </div>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="repAnonymous" checked>
+                        <span>Submit anonymously (your contact info is never shown publicly)</span>
+                    </label>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" id="cancelReportBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Observation</button>
+                    </div>
+                </form>
+
+                <!-- Confirmation Screen -->
+                <div id="reportConfirmation" class="confirmation-box hidden">
+                    <div class="confirm-icon"><i data-lucide="check-circle-2"></i></div>
+                    <h3>Observation Recorded</h3>
+                    <p>Thank you for contributing to public water transparency. Your report has been logged with status <strong>Submitted (Unverified)</strong>.</p>
+                    <div class="report-id-badge">
+                        Tracking ID: <strong id="generatedReportId">AQW-2026-0000</strong>
+                    </div>
+                    <div class="status-timeline-mini">
+                        <span class="step done">1. Submitted</span>
+                        <span class="step active">2. Pending Review</span>
+                        <span class="step">3. Verified</span>
+                        <span class="step">4. Forwarded</span>
+                    </div>
+                    <button class="btn btn-primary" id="doneReportBtn">View in Community Feed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DETAIL READER MODAL (Articles / Projects) ==================== -->
+    <div class="modal-backdrop" id="readerModal">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <div id="readerModalHeader"></div>
+                <button class="icon-close-btn" id="closeReaderModalBtn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" id="readerModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="brand footer-brand">
+                    <span class="brand-icon"><i data-lucide="droplets"></i></span>
+                    <span class="brand-name">AquaWatch</span>
+                </div>
+                <p class="footer-tagline">Discover. Understand. Protect.<br>Public Water Intelligence & Citizen Reporting Platform focused on Karnataka's lakes, rivers, and wetlands.</p>
+            </div>
+            <div>
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#" data-nav="explore">Water Bodies Explorer</a></li>
+                    <li><a href="#" data-nav="map">Interactive Map</a></li>
+                    <li><a href="#" data-nav="restoration">Restoration Tracker</a></li>
+                    <li><a href="#" data-nav="insights">Data Insights</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Data Transparency</h4>
+                <p class="footer-note">Official parameters reference CPCB, KSPCB, BBMP, BDA, and KLCDA public records. Citizen reports are labeled by verification status.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- App Data & Logic -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
